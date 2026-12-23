@@ -236,7 +236,7 @@ def main():
     step("player removed", not any(t == "Ravi" for t in texts()))
     tap("Easy", scroll=4, exact=True)
     tap("1m", scroll=4, exact=True)
-    expect("setup options", ["Difficulty", "Round timer"], "05_setup_bottom", scroll=3)
+    expect("setup options", ["Round timer", "1m", "8m"], "05_setup_bottom", scroll=3)
     tap("Deal the chits", scroll=0)
 
     # ---- round 1: catch the impostor
