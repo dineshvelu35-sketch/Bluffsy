@@ -1,0 +1,17 @@
+com.bluffsy.game.GameTest: 15 tests, 0 failures, 0 errors
+  ok   storageRoundTrips
+  ok   difficultyPicksTheRightLevelsAndHints
+  ok   wordBankIsCleanAndBigEnough
+  ok   tonightsPickIsStablePerDay
+  ok   impostorCountNeverPassesTheCap
+  ok   recentWordsAreSkippedUntilThePoolRunsOut
+  ok   crewGetsTheWordAndImpostorDoesNot
+  ok   chaosCanDealNobodyOneOrTwo
+  ok   judgingTheVote
+  ok   everyCategoryWorksAtEveryDifficulty
+  ok   clueOrderStartsWithThePickedPlayerAndCoversEveryone
+  ok   undercoverImpostorSeesTheTwinAndLooksNormal
+  ok   scoring
+  ok   doubleTroubleHasTwoWhoKnowEachOther
+  ok   customListsPlayAtAnyDifficulty
+TOTAL: 15 tests, 0 failures, 0 errors
