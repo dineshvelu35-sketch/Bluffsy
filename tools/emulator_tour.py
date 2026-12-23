@@ -143,6 +143,13 @@ def find(label, exact=False):
     return None
 
 
+def hide_kb():
+    """Closes the on-screen keyboard if it is up (Back would otherwise only close the keyboard)."""
+    if "mInputShown=true" in adb("shell", "dumpsys", "input_method"):
+        adb("shell", "input", "keyevent", "4")
+        time.sleep(0.8)
+
+
 def type_into(field_label, text):
     tap(field_label, scroll=3)
     adb("shell", "input", "text", text.replace(" ", "%s"))
@@ -224,11 +231,12 @@ def main():
     type_into("Add a name", "Ravi")
     tap("Add player", scroll=0, exact=True, wait=1)
     expect("player added", ["Ravi", "6 of 20"])
+    hide_kb()
     tap("Remove Ravi", scroll=2, exact=True, wait=1)
     step("player removed", not any(t == "Ravi" for t in texts()))
     tap("Easy", scroll=4, exact=True)
     tap("1m", scroll=4, exact=True)
-    expect("setup options", ["Difficulty", "Round timer"], "05_setup_bottom")
+    expect("setup options", ["Difficulty", "Round timer"], "05_setup_bottom", scroll=3)
     tap("Deal the chits", scroll=0)
 
     # ---- round 1: catch the impostor
@@ -289,6 +297,8 @@ def main():
     tap("Extra large", scroll=0, exact=True, wait=1.2)
     shot("16_text_xl")
     tap("Normal", scroll=0, exact=True)
+    expect("settings rows", ["More apps from us", "Reset scoreboard"], scroll=2)
+    top()
     tap("Ice blue", scroll=0, exact=True, wait=1.5)
     shot("17_settings_light")
     luma = pixel_luma(f"{OUT}/17_settings_light.png", W // 2, int(H * 0.5))
@@ -303,10 +313,14 @@ def main():
         type_into("Add a word or phrase", w)
         tap("Add word", scroll=0, exact=True, wait=0.8)
     expect("three words added", ["3 words", "Payslip"], "19_custom_edit")
-    back(); back()
+    hide_kb()
+    back()
+    expect("back to custom lists", ["Office gang", "3 words"])
+    back()
+    expect("back home from custom words", ["Start a game"])
 
     # ---- undercover: nobody's chit says impostor
-    tap("Home", scroll=0, exact=True)
+    top()
     tap("Start a game", scroll=0)
     tap("Undercover", scroll=3, exact=True)
     expect("custom list is a category", ["Office gang"], scroll=4)
