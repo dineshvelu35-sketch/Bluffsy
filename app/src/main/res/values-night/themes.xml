@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Phone in dark mode: start in Midnight navy on a dark parent so nothing gets auto-darkened. -->
+    <style name="Theme.Bluffsy" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/navy_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>
