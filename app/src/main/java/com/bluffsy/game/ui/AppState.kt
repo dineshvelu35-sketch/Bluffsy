@@ -79,9 +79,9 @@ class AppState(private val ctx: Context, val store: Store, val fx: Feedback) {
     // ---- settings
     fun setThemePref(v: String) { theme = v; store.theme = v }
     fun setScale(v: Float) { textScale = v; store.textScale = v }
-    fun setSound(v: Boolean) { sound = v; store.sound = v; fx.soundOn = v }
-    fun setVibration(v: Boolean) { vibration = v; store.vibration = v; fx.vibrationOn = v; if (v) fx.buzz(30) }
-    fun setNudge(v: Boolean) {
+    fun changeSound(v: Boolean) { sound = v; store.sound = v; fx.soundOn = v }
+    fun changeVibration(v: Boolean) { vibration = v; store.vibration = v; fx.vibrationOn = v; if (v) fx.buzz(30) }
+    fun changeNudge(v: Boolean) {
         nudge = v; store.nudge = v; nudgeOffered = true; store.nudgeOffered = true
         if (v) Nudge.schedule(ctx) else Nudge.cancel(ctx)
     }

@@ -115,9 +115,9 @@ fun SettingsScreen(s: AppState, askNudge: () -> Unit) {
         Seg(listOf(1f to "Normal", 1.15f to "Large", 1.3f to "Extra large"), s.textScale) { s.setScale(it) }
         Note("Bigger text makes the chits easier to read across the table.")
         Spacer(Modifier.height(10.dp))
-        ToggleRow(Ic.sound, "Sounds", "Paper rustle on the chit, ticks in the last 10 seconds", s.sound) { s.setSound(it) }
-        ToggleRow(Ic.buzz, "Vibration", "A buzz when you peek and when time is up", s.vibration) { s.setVibration(it) }
-        ToggleRow(Ic.bell, "Evening game pack", "One nudge at 7 pm with tonight's pick", s.nudge) { if (it) askNudge() else s.setNudge(false) }
+        ToggleRow(Ic.sound, "Sounds", "Paper rustle on the chit, ticks in the last 10 seconds", s.sound) { s.changeSound(it) }
+        ToggleRow(Ic.buzz, "Vibration", "A buzz when you peek and when time is up", s.vibration) { s.changeVibration(it) }
+        ToggleRow(Ic.bell, "Evening game pack", "One nudge at 7 pm with tonight's pick", s.nudge) { if (it) askNudge() else s.changeNudge(false) }
         ListRow(Ic.pen, "Custom words", "${s.custom.size} list${if (s.custom.size == 1) "" else "s"}") { s.go(Screen.CUSTOM) }
         ListRow(Ic.chat, "Share Bluffsy", "Send it to your family group") { Share.text(act, INVITE) }
         ListRow(Ic.store, "More apps from us", "Our other free apps on Google Play") { Share.openStore(act, Links.EXPLORE_MARKET, Links.EXPLORE_WEB) }

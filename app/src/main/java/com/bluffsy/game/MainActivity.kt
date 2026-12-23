@@ -148,12 +148,12 @@ fun App(s: AppState, activity: ComponentActivity) {
     }
 
     val notify = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        if (ok) { s.setNudge(true); s.toast = "Done. See you at 7 pm." }
+        if (ok) { s.changeNudge(true); s.toast = "Done. See you at 7 pm." }
         else { s.declineNudge(); s.toast = "No problem. You can turn it on in Settings later." }
     }
     val askNudge: () -> Unit = {
         if (Build.VERSION.SDK_INT >= 33 && !Nudge.canPost(activity)) notify.launch(Manifest.permission.POST_NOTIFICATIONS)
-        else { s.setNudge(true); s.toast = "Done. See you at 7 pm." }
+        else { s.changeNudge(true); s.toast = "Done. See you at 7 pm." }
     }
 
     BackHandler(enabled = s.screen != Screen.HOME) {
