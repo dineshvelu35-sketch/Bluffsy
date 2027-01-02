@@ -59,6 +59,8 @@ class AppState(private val ctx: Context, val store: Store, val fx: Feedback) {
     val seen = mutableStateListOf<Int>()
     var left by mutableFloatStateOf(0f)
     var paused by mutableStateOf(false)
+    /** Counts clue turns from 0; turn % players is whose turn it is, turn / players the lap. */
+    var turn by mutableIntStateOf(0)
     var timeUp by mutableStateOf(false)
     val accused = mutableStateListOf<Int>()
     var showWord by mutableStateOf(false)
@@ -136,7 +138,7 @@ class AppState(private val ctx: Context, val store: Store, val fx: Feedback) {
         store.players = names
         val recent = history.takeLast(40).map { it.word }
         round = Game.deal(mode, diff, names, categories().filter { it.id in cats }, impostors, seconds, recent, clue = clue)
-        chitIndex = 0; seen.clear(); accused.clear(); paused = false; timeUp = false
+        chitIndex = 0; seen.clear(); accused.clear(); paused = false; timeUp = false; turn = 0
         showWord = false; outcome = null; stole = false; left = seconds.toFloat()
         screen = Screen.REVEAL
     }
@@ -155,6 +157,8 @@ class AppState(private val ctx: Context, val store: Store, val fx: Feedback) {
         if (chitIndex < r.players.size - 1) chitIndex++
         else { fx.play(Sfx.DING); screen = Screen.ROUND }
     }
+
+    fun nextTurn() { turn++; fx.play(Sfx.TICK); fx.buzz(15) }
 
     fun stopRound() { fx.play(Sfx.DING); screen = Screen.VOTE }
 

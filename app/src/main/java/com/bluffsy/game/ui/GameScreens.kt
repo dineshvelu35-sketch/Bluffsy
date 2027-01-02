@@ -241,18 +241,45 @@ fun RoundScreen(s: AppState) {
                 if (q) "Take turns asking anyone one question about the word. Keep answers short."
                 else "Go round the circle. One word each that fits the secret word.", center = true,
             )
-            FlowRow(horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-                Game.order(r).forEachIndexed { k, name ->
-                    Text(
-                        name, style = MaterialTheme.typography.titleMedium, color = if (k == 0) p.onTag else p.ink,
-                        modifier = (if (k == 0) Modifier.clip(RoundedCornerShape(6.dp)).background(p.tag) else Modifier).padding(horizontal = 6.dp, vertical = 2.dp),
-                    )
-                    if (k < r.players.size - 1) Text("\u2192", style = MaterialTheme.typography.titleMedium, color = p.mute, modifier = Modifier.padding(horizontal = 2.dp, vertical = 2.dp))
+            // Whose turn it is. The yellow mark moves with each "Next player" tap and loops round the circle.
+            val order = Game.order(r)
+            val n = order.size
+            val cur = s.turn % n
+            val lap = s.turn / n + 1
+            Column(
+                Modifier.padding(top = 8.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(p.card)
+                    .border(2.dp, p.line, RoundedCornerShape(16.dp)).padding(horizontal = 16.dp, vertical = 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    if (lap > 1) "${if (q) "Question" else "Clue"} round $lap" else if (q) "Asking now" else "Giving a clue now",
+                    style = MaterialTheme.typography.bodyMedium, color = p.mute,
+                )
+                Text(
+                    order[cur], style = MaterialTheme.typography.displaySmall, color = p.onTag, textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(vertical = 4.dp).clip(RoundedCornerShape(8.dp)).background(p.tag).padding(horizontal = 14.dp, vertical = 2.dp),
+                )
+                Text("Then ${order[(cur + 1) % n]}", style = MaterialTheme.typography.bodyMedium, color = p.mute)
+                FlowRow(horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                    order.forEachIndexed { k, name ->
+                        val now = k == cur
+                        val done = k < cur
+                        Text(
+                            name, style = MaterialTheme.typography.titleMedium,
+                            color = if (now) p.onTag else if (done) p.mute else p.ink,
+                            modifier = (if (now) Modifier.clip(RoundedCornerShape(6.dp)).background(p.tag) else Modifier)
+                                .clip(RoundedCornerShape(6.dp)).clickable { s.turn = (lap - 1) * n + k }
+                                .padding(horizontal = 6.dp, vertical = 2.dp),
+                        )
+                        if (k < n - 1) Text("\u2192", style = MaterialTheme.typography.titleMedium, color = p.mute, modifier = Modifier.padding(horizontal = 2.dp, vertical = 2.dp))
+                    }
                 }
+                Spacer(Modifier.height(10.dp))
+                Btn(if (cur == n - 1) "Next round, start again" else "Next player: ${order[(cur + 1) % n]}", Modifier.fillMaxWidth()) { s.nextTurn() }
             }
             val frac = (s.left / r.seconds).coerceIn(0f, 1f)
             val low = s.left <= 20f
-            Box(Modifier.padding(vertical = 14.dp).size(240.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.padding(vertical = 14.dp).size(210.dp), contentAlignment = Alignment.Center) {
                 Canvas(Modifier.fillMaxSize()) {
                     val w = 16.dp.toPx()
                     drawCircle(p.ice, radius = size.minDimension / 2 - w / 2, style = Stroke(w))

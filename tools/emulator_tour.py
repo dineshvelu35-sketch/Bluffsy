@@ -250,7 +250,19 @@ def main():
     step("exactly one impostor in Classic", len(imps) == 1, f"roles={roles}")
     step("everyone else saw the same word", len(words) == 1, f"words={words}")
     step("impostor gets a clue (switch on by default)", any(t.startswith("Clue: ") for t in IMP_TEXTS), f"imp chit={IMP_TEXTS[:12]}")
-    expect("round starts", ["Clue time", "Stop, let's vote", "Pause"], "07_round")
+    expect("round starts", ["Clue time", "Stop, let's vote", "Pause", "Giving a clue now"], "07_round")
+    first = None
+    seen_r = texts()
+    if "Giving a clue now" in seen_r:
+        first = seen_r[seen_r.index("Giving a clue now") + 1]
+    tap("Next player", scroll=0, wait=1)
+    seen_r = texts()
+    second = seen_r[seen_r.index("Giving a clue now") + 1] if "Giving a clue now" in seen_r else None
+    step("turn highlight moves to the next player", first and second and first != second, f"{first} -> {second}")
+    shot("07b_round_next_turn")
+    for _ in range(4):
+        tap("Next", scroll=0, wait=0.5)
+    expect("after everyone, clue round 2 starts", ["Clue round 2"], "07c_round_two")
     tap("Pause", scroll=0, exact=True, wait=1.5)
     t1 = [t for t in texts() if re.match(r"^\d:\d\d$", t)]
     time.sleep(2.2)
