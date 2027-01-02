@@ -44,6 +44,7 @@ class AppState(private val ctx: Context, val store: Store, val fx: Feedback) {
     var mode by mutableStateOf(Mode.of(store.mode))
     var diff by mutableStateOf(Diff.of(store.diff))
     var impostors by mutableIntStateOf(store.impostors)
+    var clue by mutableStateOf(store.clue)
     var seconds by mutableIntStateOf(store.seconds)
     val cats = mutableStateListOf<String>().apply { addAll(store.cats) }
     val players = mutableStateListOf<String>().apply { addAll(store.players) }
@@ -90,6 +91,7 @@ class AppState(private val ctx: Context, val store: Store, val fx: Feedback) {
     // ---- setup
     fun pickMode(m: Mode) { mode = m; store.mode = m.id }
     fun pickDiff(d: Diff) { diff = d; store.diff = d.id }
+    fun toggleClue(on: Boolean) { clue = on; store.clue = on }
     fun pickImpostors(n: Int) { impostors = n; store.impostors = n }
     fun pickSeconds(s: Int) { seconds = s; store.seconds = s }
     fun toggleCat(id: String) { if (id in cats) cats.remove(id) else cats.add(id); store.cats = cats.toList() }
@@ -133,7 +135,7 @@ class AppState(private val ctx: Context, val store: Store, val fx: Feedback) {
         val names = players.map { it.trim() }
         store.players = names
         val recent = history.takeLast(40).map { it.word }
-        round = Game.deal(mode, diff, names, categories().filter { it.id in cats }, impostors, seconds, recent)
+        round = Game.deal(mode, diff, names, categories().filter { it.id in cats }, impostors, seconds, recent, clue = clue)
         chitIndex = 0; seen.clear(); accused.clear(); paused = false; timeUp = false
         showWord = false; outcome = null; stole = false; left = seconds.toFloat()
         screen = Screen.REVEAL

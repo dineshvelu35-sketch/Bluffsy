@@ -20,9 +20,9 @@ enum class Mode(val id: String, val title: String, val blurb: String) {
 }
 
 enum class Diff(val id: String, val title: String, val blurb: String, val levels: Set<Int>) {
-    EASY("easy", "Easy", "Easy words, and the impostor sees the category plus a hint.", setOf(1)),
-    MEDIUM("medium", "Medium", "Mixed words. The impostor only sees the category.", setOf(1, 2)),
-    HARD("hard", "Hard", "Tricky words. The impostor gets nothing at all.", setOf(2, 3));
+    EASY("easy", "Easy", "Everyday words everyone knows.", setOf(1)),
+    MEDIUM("medium", "Medium", "A mix of easy and trickier words.", setOf(1, 2)),
+    HARD("hard", "Hard", "Tricky words that take real thinking.", setOf(2, 3));
 
     companion object {
         fun of(id: String?) = entries.firstOrNull { it.id == id } ?: MEDIUM
@@ -31,8 +31,8 @@ enum class Diff(val id: String, val title: String, val blurb: String, val levels
 
 enum class Outcome { CREW, IMPOSTOR, GHOST }
 
-/** What a player sees on their chit. */
-data class Chit(val impostor: Boolean, val word: String?, val category: String, val hint: String?, val partners: List<String>)
+/** What a player sees on their chit. [clue] is only set for an impostor when clues are on. */
+data class Chit(val impostor: Boolean, val word: String?, val category: String, val clue: String?, val partners: List<String>)
 
 data class Round(
     val mode: Mode,
@@ -47,6 +47,8 @@ data class Round(
     val seconds: Int,
     /** How many names the group may accuse at once. */
     val voteMax: Int,
+    /** Impostor sees the category and a clue word (setup switch "Clue for the impostor"). */
+    val clue: Boolean = true,
 )
 
 object Game {
@@ -82,7 +84,7 @@ object Game {
 
     fun deal(
         mode: Mode, diff: Diff, players: List<String>, cats: List<Category>, wanted: Int, seconds: Int,
-        recent: Collection<String> = emptyList(), rnd: Random = Random.Default,
+        recent: Collection<String> = emptyList(), rnd: Random = Random.Default, clue: Boolean = true,
     ): Round {
         require(canStart(mode, players.size)) { "not enough players" }
         val p = pool(cats, diff, recent)
@@ -95,7 +97,7 @@ object Game {
             Mode.CHAOS -> chaosMax(players.size, wanted)
             else -> max(1, k)
         }
-        return Round(mode, diff, players, w.w, w.h, w.s, cat.name, imps, rnd.nextInt(players.size), seconds, voteMax)
+        return Round(mode, diff, players, w.w, w.h, w.s, cat.name, imps, rnd.nextInt(players.size), seconds, voteMax, clue)
     }
 
     fun chit(r: Round, i: Int): Chit {
@@ -103,13 +105,10 @@ object Game {
         if (!imp) return Chit(false, r.word, r.category, null, emptyList())
         // Undercover impostors don't know: their chit looks exactly like everyone else's, with the twin word.
         if (r.mode == Mode.UNDERCOVER) return Chit(false, r.twin, r.category, null, emptyList())
-        val hint = when (r.diff) {
-            Diff.EASY -> "Category: ${r.category}. Hint: ${r.hint}"
-            Diff.MEDIUM -> "Category: ${r.category}"
-            Diff.HARD -> "No hints. Good luck."
-        }
         val partners = if (r.mode == Mode.DOUBLE) r.impostors.filter { it != i }.map { r.players[it] } else emptyList()
-        return Chit(true, null, r.category, hint, partners)
+        // Custom lists have no real clue word (the "hint" is just the list name), so they show the category alone.
+        val clue = if (r.clue && !r.hint.equals(r.category, true)) r.hint else null
+        return Chit(true, null, if (r.clue) r.category else "", clue, partners)
     }
 
     /** Clue order, starting with the player picked to go first. */

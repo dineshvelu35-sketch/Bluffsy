@@ -154,6 +154,15 @@ fun SetupScreen(s: AppState) {
                 Seg(Diff.entries.map { it to it.title }, s.diff) { s.pickDiff(it) }
                 Note(s.diff.blurb)
 
+                if (s.mode != Mode.UNDERCOVER) {
+                    Spacer(Modifier.height(8.dp))
+                    ToggleRow(
+                        Ic.lens, "Clue for the impostor",
+                        if (s.clue) "They see the category and one clue word" else "No clue at all. Much harder to bluff",
+                        s.clue,
+                    ) { s.toggleClue(it) }
+                }
+
                 val cats = s.categories()
                 Label("Categories", "${cats.count { it.id in s.cats }} picked")
                 Chips(cats.map { it.id to it.name } + ("*" to if (s.cats.size >= cats.size) "Clear all" else "Pick all"), { it in s.cats }) {

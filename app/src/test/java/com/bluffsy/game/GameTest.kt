@@ -50,7 +50,8 @@ class GameTest {
                 val c = Game.chit(r, i)
                 if (i in r.impostors) {
                     assertTrue(c.impostor); assertNull(c.word)
-                    assertEquals("Category: ${r.category}", c.hint)
+                    assertEquals(r.category, c.category)
+                    assertEquals(r.hint, c.clue)
                 } else {
                     assertFalse(c.impostor); assertEquals(r.word, c.word)
                 }
@@ -62,11 +63,30 @@ class GameTest {
         repeat(100) { seed ->
             val e = Game.deal(Mode.CLASSIC, Diff.EASY, five, Words.all, 1, 60, rnd = Random(seed))
             assertEquals(1, Words.all.flatMap { it.words }.first { it.w == e.word }.l)
-            assertTrue(Game.chit(e, e.impostors[0]).hint!!.contains("Hint: ${e.hint}"))
             val h = Game.deal(Mode.CLASSIC, Diff.HARD, five, Words.all, 1, 60, rnd = Random(seed))
             assertTrue(Words.all.flatMap { it.words }.first { it.w == h.word }.l >= 2)
-            assertFalse(Game.chit(h, h.impostors[0]).hint!!.contains("Category"))
+            // the clue no longer depends on difficulty: Hard still gets one when the switch is on
+            assertEquals(h.hint, Game.chit(h, h.impostors[0]).clue)
         }
+    }
+
+    @Test fun clueSwitchControlsWhatTheImpostorSees() {
+        repeat(100) { seed ->
+            val on = Game.deal(Mode.CLASSIC, Diff.MEDIUM, five, Words.all, 1, 60, rnd = Random(seed), clue = true)
+            val c = Game.chit(on, on.impostors[0])
+            assertEquals(on.hint, c.clue); assertEquals(on.category, c.category)
+            assertFalse("clue must not give the word away", c.clue!!.contains(on.word, ignoreCase = true))
+            val off = Game.deal(Mode.CLASSIC, Diff.EASY, five, Words.all, 1, 60, rnd = Random(seed), clue = false)
+            val d = Game.chit(off, off.impostors[0])
+            assertNull(d.clue); assertEquals("", d.category)
+            // crew chits never carry a clue
+            five.indices.filter { it !in on.impostors }.forEach { assertNull(Game.chit(on, it).clue) }
+        }
+        val fam = Game.customCategory("c1", "Our family", listOf("Thatha's scooter", "Sunday biryani", "Ooty trip"))
+        val r = Game.deal(Mode.CLASSIC, Diff.MEDIUM, five, listOf(fam), 1, 60, rnd = Random(4), clue = true)
+        val c = Game.chit(r, r.impostors[0])
+        assertNull("custom lists have no clue word, only the list name", c.clue)
+        assertEquals("Our family", c.category)
     }
 
     @Test fun undercoverImpostorSeesTheTwinAndLooksNormal() {

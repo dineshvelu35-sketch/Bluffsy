@@ -186,9 +186,18 @@ private fun ChitFace(c: Chit) {
         } else {
             Text("Shh...", style = MaterialTheme.typography.bodyMedium, color = Color(0xFF55657C))
             Text("You're the impostor", style = MaterialTheme.typography.displaySmall, color = Color(0xFFC43424), textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 6.dp))
-            if (c.hint != null) {
+            if (c.category.isNotEmpty()) {
+                Text("Category: ${c.category}", style = MaterialTheme.typography.bodyMedium, color = Color(0xFF55657C), textAlign = TextAlign.Center)
+            }
+            if (c.clue != null) {
                 Text(
-                    c.hint, style = MaterialTheme.typography.bodyMedium, color = p.paperInk, textAlign = TextAlign.Center,
+                    "Clue: ${c.clue}", style = MaterialTheme.typography.titleLarge, color = p.paperInk, textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(top = 6.dp).clip(RoundedCornerShape(6.dp)).background(Color(0xFFFFF0C2)).padding(horizontal = 12.dp, vertical = 4.dp),
+                )
+            } else if (c.category.isEmpty()) {
+                Text(
+                    "No clue this time. Listen carefully and bluff.", style = MaterialTheme.typography.bodyMedium, color = p.paperInk,
+                    textAlign = TextAlign.Center,
                     modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(Color(0xFFFFF0C2)).padding(horizontal = 10.dp, vertical = 4.dp),
                 )
             }

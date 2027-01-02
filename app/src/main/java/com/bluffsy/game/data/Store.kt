@@ -95,6 +95,7 @@ class Store(ctx: Context) {
 
     var mode: String get() = str("mode", Mode.CLASSIC.id); set(v) = put("mode", v)
     var diff: String get() = str("diff", Diff.MEDIUM.id); set(v) = put("diff", v)
+    var clue: Boolean get() = sp.getBoolean("clue", true); set(v) = sp.edit().putBoolean("clue", v).apply()
     var impostors: Int get() = sp.getInt("impostors", 1); set(v) = sp.edit().putInt("impostors", v).apply()
     var seconds: Int get() = sp.getInt("seconds", 180); set(v) = sp.edit().putInt("seconds", v).apply()
     var cats: List<String>

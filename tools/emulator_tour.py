@@ -156,6 +156,9 @@ def type_into(field_label, text):
     time.sleep(0.6)
 
 
+IMP_TEXTS = []
+
+
 def peek_all(n, tag="", check_lock=False):
     """Holds each chit, reads it, lets go and passes on. Returns {player: 'crew'|'imp', ...} and the words seen."""
     roles, words = {}, set()
@@ -182,6 +185,7 @@ def peek_all(n, tag="", check_lock=False):
         closed = texts()
         if "You're the impostor" in open_txt:
             roles[name] = "imp"
+            IMP_TEXTS[:] = open_txt
         elif "Your secret word" in open_txt:
             roles[name] = "crew"
             k = open_txt.index("Your secret word")
@@ -245,6 +249,7 @@ def main():
     imps = [n for n, r in roles.items() if r == "imp"]
     step("exactly one impostor in Classic", len(imps) == 1, f"roles={roles}")
     step("everyone else saw the same word", len(words) == 1, f"words={words}")
+    step("impostor gets a clue (switch on by default)", any(t.startswith("Clue: ") for t in IMP_TEXTS), f"imp chit={IMP_TEXTS[:12]}")
     expect("round starts", ["Clue time", "Stop, let's vote", "Pause"], "07_round")
     tap("Pause", scroll=0, exact=True, wait=1.5)
     t1 = [t for t in texts() if re.match(r"^\d:\d\d$", t)]
@@ -268,9 +273,15 @@ def main():
     step("nudge offer goes away", not any("Fancy a round" in t for t in texts()))
     top()
 
-    # ---- round 2: wrong accusation, impostor escapes
-    tap("Play again, same gang", scroll=2)
+    # ---- round 2: clue switched off, wrong accusation, impostor escapes
+    tap("Change setup", scroll=2)
+    expect("clue switch in setup", ["Clue for the impostor", "They see the category and one clue word"], "05b_clue_on", scroll=4)
+    tap("Clue for the impostor", scroll=0, wait=1)
+    expect("clue switch off", ["No clue at all. Much harder to bluff"], "05c_clue_off")
+    tap("Deal the chits", scroll=0)
+    IMP_TEXTS[:] = []
     roles, words = peek_all(5, "r2_")
+    step("no clue when the switch is off", "No clue this time. Listen carefully and bluff." in IMP_TEXTS and not any(t.startswith("Clue: ") for t in IMP_TEXTS), f"imp chit={IMP_TEXTS[:12]}")
     imps = [n for n, r in roles.items() if r == "imp"]
     tap("Stop, let's vote", scroll=1)
     crew = [n for n, r in roles.items() if r == "crew"]
@@ -283,6 +294,12 @@ def main():
     # ---- history
     tap("History", scroll=0, exact=True)
     expect("history counts rounds", ["2 rounds played", "Caught", "Escaped"], "12_history")
+    tap("Home", scroll=0, exact=True)
+    tap("Start a game", scroll=0)
+    tap("Clue for the impostor", scroll=4, wait=1)
+    expect("clue switch back on and remembered", ["They see the category and one clue word"])
+    back()
+    tap("History", scroll=0, exact=True)
 
     # ---- settings: dark theme, text size
     tap("Settings", scroll=0, exact=True)

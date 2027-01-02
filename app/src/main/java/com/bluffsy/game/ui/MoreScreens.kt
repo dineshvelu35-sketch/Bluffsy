@@ -142,7 +142,7 @@ fun ModesScreen(s: AppState) {
 fun HowScreen(s: AppState) {
     Page("How to play", { s.go(Screen.HOME) }) {
         listOf(
-            Triple(Ic.people, "Add everyone", "Type in the names of 3 to 20 players. Pick a mode and a few word categories."),
+            Triple(Ic.people, "Add everyone", "Type in the names of 3 to 20 players. Pick a mode and a few word categories. Turn on \"Clue for the impostor\" to give them a helping word."),
             Triple(Ic.lens, "Pass and peek", "Pass the phone around. Each person holds the paper chit to peek at their word, then lets go. The impostor gets no word."),
             Triple(Ic.text, "Give clues", "Go round the circle. Each person says one word that fits the secret word. Too obvious and the impostor learns it. Too vague and you look guilty."),
             Triple(Ic.dice, "Vote", "Stop the timer whenever you smell a bluff. Talk it out and pick who you think it is. If the impostor gets caught, they get one guess at the word to steal the win."),
